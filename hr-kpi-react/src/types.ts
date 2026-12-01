@@ -16,6 +16,7 @@ export interface Employee {
   departmentId: number
   positionId: number
   status: EmployeeStatus | string
+  createdAt: string
 }
 
 export interface Department {

@@ -34,6 +34,8 @@ export const MODAL_KIND: Record<string, ModalType> = {
   kpis:'kpi'
 }
 
+export const DEFAULT_PERIOD_STATUS = 'Đang diễn ra'
+
 export function exportCsv(rows: (string | number | null | undefined)[][], filename: string) {
   const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v ?? '').replaceAll('"','""')}"`).join(',')).join('\r\n')
   const a = document.createElement('a')

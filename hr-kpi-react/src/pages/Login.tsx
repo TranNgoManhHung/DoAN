@@ -27,11 +27,11 @@ export default function Login() {
 
   return <div className="login-page">
     <div className="login-art">
-      <div className="brand large"><span className="brand-mark">H</span><span>HUMG <b>HR & KPI</b></span></div>
+      <div className="brand large"><span className="brand-mark">H</span><span>HUNG <b>HR & KPI</b></span></div>
       <div className="art-copy">
         <span className="eyebrow">NỀN TẢNG QUẢN TRỊ NHÂN SỰ</span>
         <h1>Quản lý hiệu quả.<br/><em>Phát triển bền vững.</em></h1>
-        <p>Hệ thống quản lý nhân sự và đánh giá KPI dành cho Trường Đại học Mỏ - Địa chất.</p>
+        <p>Hệ thống quản lý nhân sự và đánh giá KPI .</p>
         <div className="art-stats">
           <div><strong>360°</strong><span>Góc nhìn nhân sự</span></div>
           <div><strong>KPI</strong><span>Đo lường mục tiêu</span></div>
@@ -52,7 +52,7 @@ export default function Login() {
         <Link className="login-forgot-link " to="/forgot-password">Quên mật khẩu?</Link>
         {error && <div className="error">{error}</div>}
         <button className="btn primary full" disabled={submitting}>{submitting ? 'Đang đăng nhập…' : 'Đăng nhập'} <ArrowUpRight size={17}/></button>
-        <small>Tài khoản và dữ liệu được xác thực, tải từ máy chủ.</small>
+        
       </form>
     </div>
   </div>

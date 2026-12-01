@@ -10,6 +10,7 @@ public sealed class Employee
     public int DepartmentId { get; set; }
     public int PositionId { get; set; }
     public string Status { get; set; } = "Đang làm việc";
+    public DateTime CreatedAt { get; set; }
     public Department? Department { get; set; }
     public Position? Position { get; set; }
 }

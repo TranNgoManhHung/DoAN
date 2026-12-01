@@ -55,7 +55,7 @@ export default function AppLayout() {
     <aside className={`sidebar ${mobileNav ? 'show' : ''}`}>
       <div className="brand">
         <span className="brand-mark">H</span>
-        <span>HUMG <b>HR & KPI</b></span>
+        <span>HUNG <b>HR & KPI</b></span>
         <button className="close-nav" onClick={() => setMobileNav(false)}><X size={18}/></button>
       </div>
       <div className="school-label">HỆ THỐNG QUẢN TRỊ NHÂN SỰ</div>
@@ -67,7 +67,7 @@ export default function AppLayout() {
         </NavLink>)}
       </div>)}</div>
       <div className="sidebar-bottom">
-        <div className="support-card"><div className="support-symbol">✦</div><b>HUMG HR & KPI</b><p>Quản trị nhân sự hiệu quả hơn mỗi ngày.</p></div>
+        <div className="support-card"><div className="support-symbol">✦</div><b>HUNG HR & KPI</b><p>Quản trị nhân sự hiệu quả hơn mỗi ngày.</p></div>
         <div className="sidebar-version">© 2026 Tran Ngo Manh Hung · Demo frontend</div>
       </div>
     </aside>
@@ -105,7 +105,7 @@ export default function AppLayout() {
       </header>
       <div className="page-content">
         <Outlet/>
-        <footer>Hệ thống quản lý nhân sự và đánh giá KPI <span>•</span> Trường Đại học Mỏ - Địa chất</footer>
+        <footer>Hệ thống quản lý nhân sự và đánh giá KPI </footer>
       </div>
     </main>
     {toast && <div className="toast"><CheckCircle2 size={18}/>{toast}</div>}

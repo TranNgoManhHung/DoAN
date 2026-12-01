@@ -29,15 +29,17 @@ Trước khi tạo tài khoản hoặc dùng chức năng quên mật khẩu, c�
 ```powershell
 dotnet user-secrets set "Smtp:Host" "smtp.gmail.com"
 dotnet user-secrets set "Smtp:Port" "587"
-dotnet user-secrets set "Smtp:ClientDomain" "gmail.com"
 dotnet user-secrets set "Smtp:Username" "TranNgoManhHung@gmail.com"
+
 dotnet user-secrets set "Smtp:Password" "<gmail-app-password>"
+
 dotnet user-secrets set "Smtp:FromEmail" "TranNgoManhHung@gmail.com"
-dotnet user-secrets set "Smtp:FromName" "HUMG HR & KPI"
-dotnet user-secrets set "Smtp:EnableSsl" "true"
+dotnet user-secrets set "Smtp:FromName" "HUNG HR & KPI"
+
+\
 ```
 
-Chạy các lệnh tại thư mục project `QLNS_KPI/QLNS_KPI` để user-secrets áp dụng đúng `UserSecretsId`. Cấu hình `Smtp:ClientDomain` là hostname ASCII dùng trong lệnh EHLO; không đặt tên máy tính có dấu tiếng Việt ở đây. Với Gmail, `Smtp:Username` và `Smtp:FromEmail` phải là tài khoản Gmail của bạn. Tài khoản SMTP và mật khẩu phải được cấu hình cùng nhau; nếu máy chủ SMTP không yêu cầu xác thực, có thể bỏ cả hai. Tên đăng nhập và email đích của tài khoản lấy từ hồ sơ nhân viên đã chọn khi tạo tài khoản. Backend sinh mật khẩu ngẫu nhiên và chỉ cho phép mật khẩu này đăng nhập một lần. Phiên đăng nhập đó chỉ được phép đổi mật khẩu; nếu bị đóng trước khi đổi xong, người dùng cần yêu cầu đặt lại để nhận mật khẩu mới. Khi tạo tài khoản, bản ghi chỉ được commit sau khi SMTP chấp nhận email; nếu gửi thất bại, transaction bị rollback và API báo lỗi, không tạo tài khoản.
+Chạy các lệnh tại thư mục project `QLNS_KPI/QLNS_KPI` để user-secrets áp dụng đúng `UserSecretsId`. Gmail yêu cầu username là tài khoản Gmail và mật khẩu là App Password; địa chỉ người gửi có thể khác username nếu nhà cung cấp SMTP cho phép. Gửi thư sử dụng STARTTLS, phù hợp với cổng `587`. Tên đăng nhập và email đích của tài khoản lấy từ hồ sơ nhân viên đã chọn khi tạo tài khoản. Backend sinh mật khẩu ngẫu nhiên và chỉ cho phép mật khẩu này đăng nhập một lần. Phiên đăng nhập đó chỉ được phép đổi mật khẩu; nếu bị đóng trước khi đổi xong, người dùng cần yêu cầu đặt lại để nhận mật khẩu mới. Khi tạo tài khoản, bản ghi chỉ được commit sau khi SMTP chấp nhận email; nếu gửi thất bại, transaction bị rollback và API báo lỗi, không tạo tài khoản.
 
 Với database đã được tạo trước thay đổi này, chạy `../hr-kpi-react/database/AddTemporaryPasswordSupport.sql` trước khi khởi động API mới. Script chỉ thêm các cột trạng thái mật khẩu tạm thời với mặc định `0`; **không chạy lại toàn bộ `HrKpiDb.sql` trên database đang có dữ liệu**.
 

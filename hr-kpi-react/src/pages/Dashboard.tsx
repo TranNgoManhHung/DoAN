@@ -15,6 +15,11 @@ export default function Dashboard() {
   const active = data.employees.filter(e => e.status === 'Đang làm việc').length
   const done = data.kpis.filter(k => k.status === 'Đã đánh giá').length
   const pending = data.kpis.filter(k => k.status !== 'Đã đánh giá').length
+  const recentEmployees = data.employees
+    .map(employee => ({employee, createdAt: Date.parse(employee.createdAt)}))
+    .filter(({createdAt}) => Number.isFinite(createdAt))
+    .sort((a, b) => b.createdAt - a.createdAt || b.employee.id - a.employee.id)
+    .slice(0, 4)
 
   return <>
     <SectionTitle title="Tổng quan hệ thống" desc="Theo dõi nhanh tình hình nhân sự và tiến độ đánh giá KPI." action={<button className="btn secondary" onClick={() => navigate('/reports')}><ChartNoAxesCombined size={16}/> Xem báo cáo</button>}/>
@@ -61,7 +66,7 @@ export default function Dashboard() {
         <div><h3>Nhân sự mới nhất</h3><p>Danh sách nhân sự trong hệ thống</p></div>
         {allowedFor(user, 'employees') && <button className="text-btn" onClick={() => navigate('/employees')}>Xem tất cả <ArrowUpRight size={15}/></button>}
       </div>
-      <Table headers={['Mã nhân viên','Họ và tên','Phòng ban','Chức vụ','Trạng thái']}>{data.employees.slice(0, 4).map(e => <tr key={e.id}>
+      <Table headers={['Mã nhân viên','Họ và tên','Phòng ban','Chức vụ','Trạng thái']}>{recentEmployees.map(({employee: e}) => <tr key={e.id}>
         <td><b className="code">{e.code}</b></td>
         <td><div className="person-cell"><div className="mini-avatar">{e.name.split(' ').slice(-1)[0][0]}</div><span>{e.name}<small>{e.email}</small></span></div></td>
         <td>{department(e.departmentId)}</td>

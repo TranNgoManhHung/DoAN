@@ -1,9 +1,7 @@
 
-using System.Net.Sockets;
-using MailKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using MimeKit;
+using System.Net;
+using System.Net.Mail;
+using System.Text;
 
 namespace QLNS_KPI.Services;
 
@@ -22,7 +20,7 @@ public sealed class SmtpTemporaryPasswordEmailSender(
         var fromEmail = configuration["Smtp:FromEmail"];
         var smtpUsername = configuration["Smtp:Username"];
         var smtpPassword = configuration["Smtp:Password"];
-        var fromName = configuration["Smtp:FromName"] ?? "HUMG HR & KPI";
+        var fromName = configuration["Smtp:FromName"] ?? "HUNG HR & KPI";
         var port = configuration.GetValue("Smtp:Port", 587);
 
         if (string.IsNullOrWhiteSpace(host)
@@ -34,115 +32,55 @@ public sealed class SmtpTemporaryPasswordEmailSender(
                 "SMTP configuration is incomplete.");
         }
 
-        if (!string.Equals(
-            fromEmail,
-            smtpUsername,
-            StringComparison.OrdinalIgnoreCase))
+        using var message = new MailMessage
         {
-            throw new InvalidOperationException(
-                "SMTP FromEmail must match SMTP Username when using Gmail.");
-        }
-
-        var message = new MimeMessage();
-
-        message.From.Add(new MailboxAddress(fromName, fromEmail));
-        message.To.Add(MailboxAddress.Parse(email));
-
-        message.Subject = "Thông tin đăng nhập HUMG HR & KPI";
-
-        message.Body = new TextPart("plain")
-        {
-            Text = $"""
-                Xin chào,
-
-                Tên đăng nhập: {username}
-                Mật khẩu tạm thời: {temporaryPassword}
-
-                Mật khẩu tạm thời chỉ sử dụng được một lần.
-                Sau khi đăng nhập, vui lòng đổi mật khẩu ngay.
-
-                Nếu bạn không yêu cầu cấp tài khoản hoặc đặt lại mật khẩu,
-                vui lòng liên hệ quản trị viên.
-
-                Trân trọng,
-                HUMG HR & KPI
-                """
+            From = new MailAddress(fromEmail, fromName),
+            Subject = "Thông tin đăng nhập hệ thống HR & KPI",
+            SubjectEncoding = Encoding.UTF8,
+            Body = $"""
+                    Kính gửi {username},
+                    
+                    Bạn đã yêu cầu đặt lại mật khẩu. Vui lòng sử dụng mật khẩu tạm thời sau để đăng nhập:
+                    {temporaryPassword}
+                    
+                    Sau khi đăng nhập thành công, vui lòng thay đổi mật khẩu ngay lập tức.
+                    
+                    Trân trọng,
+                    Đội ngũ HUNG HR & KPI
+                    """,
+            BodyEncoding = Encoding.UTF8,
+            IsBodyHtml = false
         };
+        message.To.Add(new MailAddress(email));
 
-        using var client = new SmtpClient
+        using var client = new SmtpClient(host, port)
         {
-            LocalDomain = "localhost",
-            Timeout = 20000
+            EnableSsl = true,
+            Timeout = 20000,
+            UseDefaultCredentials = false,
+            Credentials = new NetworkCredential(smtpUsername, smtpPassword)
         };
 
         try
         {
-            await client.ConnectAsync(
-                host,
-                port,
-                SecureSocketOptions.StartTls,
-                cancellationToken);
-
-            await client.AuthenticateAsync(
-                smtpUsername,
-                smtpPassword,
-                cancellationToken);
-
-            await client.SendAsync(message, cancellationToken);
+            await client.SendMailAsync(message, cancellationToken);
 
             logger.LogInformation(
                 "Email sent successfully to {Email}",
                 email);
-
-            try
-            {
-                await client.DisconnectAsync(true, cancellationToken);
-            }
-            catch (Exception ex) when (
-                ex is SmtpCommandException or ProtocolException or IOException or SocketException)
-            {
-                logger.LogWarning(
-                    ex,
-                    "Email to {Email} was accepted by SMTP, but the connection did not close cleanly.",
-                    email);
-            }
         }
-        catch (SmtpCommandException ex)
+        catch (SmtpException ex)
         {
             logger.LogError(
                 ex,
-                "SMTP rejected email to {Email}. StatusCode: {StatusCode}, ErrorCode: {ErrorCode}, Response: {Response}",
+                "SMTP failed to send email to {Email}. StatusCode: {StatusCode}, Response: {Response}",
                 email,
                 ex.StatusCode,
-                ex.ErrorCode,
                 ex.Message);
 
             throw new InvalidOperationException(
-                $"SMTP rejected the email. Status: {ex.StatusCode}. Response: {ex.Message}",
+                $"SMTP failed to send the email. Status: {ex.StatusCode}. Response: {ex.Message}",
                 ex);
-        }
-        catch (MailKit.Security.AuthenticationException ex)
-        {
-            logger.LogError(
-                ex,
-                "SMTP authentication failed for {Email}",
-                email);
-
-            throw new InvalidOperationException(
-                "SMTP authentication failed. Please check Gmail credentials.",
-                ex);
-        }
-        catch (Exception ex) when (
-            ex is ProtocolException
-                or IOException
-                or OperationCanceledException)
-        {
-            logger.LogError(
-                ex,
-                "SMTP connection or sending failed for {Email}",
-                email);
-
-            throw;
         }
     }
 }

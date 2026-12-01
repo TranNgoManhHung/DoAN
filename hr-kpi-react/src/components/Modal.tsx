@@ -1,6 +1,7 @@
-import {CheckCircle2, X} from 'lucide-react'
+import {CheckCircle2, LoaderCircle, X} from 'lucide-react'
 import type {FormEvent} from 'react'
 import {useApp} from '../context/AppContext'
+import {DEFAULT_PERIOD_STATUS} from '../constants'
 import {Field} from './ui'
 import type {FormValues, Kpi, ModalType} from '../types'
 
@@ -24,7 +25,7 @@ function modalTitle(t: ModalType) {
 }
 
 export default function Modal() {
-  const {modal, setModal, form, setForm, data, employee, criterion, period, updateKpiResult, evaluateKpi, setToast, saveModal} = useApp()
+  const {modal, setModal, form, setForm, data, employee, criterion, period, updateKpiResult, evaluateKpi, setToast, saveModal, isSaving} = useApp()
   if (!modal) return null
   const set = (k: string, v: string | number | boolean) => setForm(f => ({...f, [k]: v}))
   const t = modal.type
@@ -58,11 +59,11 @@ export default function Modal() {
 
   const onSubmit = t === 'result' ? submitResult : t === 'evaluate' ? submitEvaluation : saveModal
 
-  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setModal(null) }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (!isSaving && e.target === e.currentTarget) setModal(null) }}>
     <form className="modal" onSubmit={onSubmit}>
       <div className="modal-head">
         <div><h2>{modalTitle(t)}</h2><p>{isEdit ? 'Cập nhật thông tin đã chọn.' : 'Nhập thông tin để tạo mới bản ghi.'}</p></div>
-        <button type="button" className="icon-btn" onClick={() => setModal(null)}><X size={19}/></button>
+        <button type="button" className="icon-btn" onClick={() => setModal(null)} disabled={isSaving}><X size={19}/></button>
       </div>
       <div className="modal-body">
         {t === 'employee' && <div className="form-grid">
@@ -107,7 +108,7 @@ export default function Modal() {
         </div>}
         {t === 'period' && <div className="form-grid">
           <Field label="Tên kỳ đánh giá *"><input placeholder="VD: Quý I/2027" value={String(form.name || '')} onChange={e => set('name', e.target.value)} required/></Field>
-          <Field label="Trạng thái"><select value={String(form.status || 'Đang diễn ra')} onChange={e => set('status', e.target.value)}><option>Đang diễn ra</option><option>Đã kết thúc</option><option>Chưa bắt đầu</option></select></Field>
+          <Field label="Trạng thái"><select value={String(form.status || DEFAULT_PERIOD_STATUS)} onChange={e => set('status', e.target.value)}><option>Đang diễn ra</option><option>Đã kết thúc</option><option>Chưa bắt đầu</option></select></Field>
           <Field label="Ngày bắt đầu *"><input type="date" value={String(form.start || '')} onChange={e => set('start', e.target.value)} required/></Field>
           <Field label="Ngày kết thúc *"><input type="date" value={String(form.end || '')} onChange={e => set('end', e.target.value)} required/></Field>
         </div>}
@@ -141,8 +142,12 @@ export default function Modal() {
         </>}
       </div>
       <div className="modal-foot">
-        <button type="button" className="btn secondary" onClick={() => setModal(null)}>Hủy</button>
-        <button className="btn primary"><CheckCircle2 size={16}/>{t === 'result' ? 'Cập nhật kết quả' : t === 'evaluate' ? 'Lưu đánh giá' : 'Lưu thông tin'}</button>
+        <button type="button" className="btn secondary" onClick={() => setModal(null)} disabled={isSaving}>Hủy</button>
+        <button className="btn primary" disabled={isSaving}>
+          {isSaving
+            ? <><LoaderCircle className="spin" size={16}/>{t === 'account' && !isEdit ? 'Đang tạo tài khoản, gửi mật khẩu...' : 'Đang lưu...'}</>
+            : <><CheckCircle2 size={16}/>{t === 'result' ? 'Cập nhật kết quả' : t === 'evaluate' ? 'Lưu đánh giá' : 'Lưu thông tin'}</>}
+        </button>
       </div>
     </form>
   </div>

@@ -27,5 +27,4 @@ Dữ liệu hiện đang là dữ liệu mẫu lưu trong `localStorage` để c
 - Quản lý đánh giá KPI, công bố kết quả.
 - Báo cáo, tra cứu theo kỳ/phòng ban/nhân viên và xuất CSV.
 
-## Lưu ý
-Đây là frontend demo, không bao gồm backend .NET 8 và SQL Server. Quyền và dữ liệu mẫu phía client không thay thế xác thực/phân quyền tại backend.
+

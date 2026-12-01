@@ -32,6 +32,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(x => x.DepartmentId).HasColumnName("PhongBanId");
             entity.Property(x => x.PositionId).HasColumnName("ChucVuId");
             entity.Property(x => x.Status).HasColumnName("TrangThai").HasMaxLength(30);
+            entity.Property(x => x.CreatedAt)
+                .HasColumnName("NgayTao")
+                .HasPrecision(0)
+                .HasDefaultValueSql("SYSUTCDATETIME()")
+                .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
             entity.HasOne(x => x.Department).WithMany().HasForeignKey(x => x.DepartmentId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Position).WithMany().HasForeignKey(x => x.PositionId).OnDelete(DeleteBehavior.Restrict);
         });

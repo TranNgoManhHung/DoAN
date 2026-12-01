@@ -1,11 +1,13 @@
 import {createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode, type SetStateAction, type Dispatch} from 'react'
 import {apiRequest, emptyData, endpointFor, getToken, loadBootstrap, setToken, signIn, TOKEN_STORAGE_KEY} from '../api'
+import {DEFAULT_PERIOD_STATUS} from '../constants'
 import type {AppData, DataKey, Employee, Entity, FormValues, Kpi, ModalState, ModalType, SessionUser} from '../types'
 
 interface AppContextValue {
   data: AppData
   user: SessionUser | null
   authLoading: boolean
+  isSaving: boolean
   login: (username: string, password: string) => Promise<string>
   logout: () => void
   toast: string
@@ -37,6 +39,12 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null)
 
+const defaultModalStatus: Partial<Record<ModalType, string>> = {
+  account: 'Hoạt động',
+  employee: 'Đang làm việc',
+  period: DEFAULT_PERIOD_STATUS
+}
+
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Đã xảy ra lỗi khi kết nối máy chủ.'
 }
@@ -49,6 +57,7 @@ export function AppProvider({children}: {children: ReactNode}) {
   const [data, setData] = useState<AppData>(emptyData)
   const [user, setUser] = useState<SessionUser | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
   const [toast, setToast] = useState('')
   const [search, setSearch] = useState('')
   const [periodFilter, setPeriodFilter] = useState('all')
@@ -149,7 +158,7 @@ export function AppProvider({children}: {children: ReactNode}) {
   }
 
   function openModal(type: ModalType, item: Entity | null = null) {
-    setForm(item ? {...item} : {status: type === 'account' ? 'Hoạt động' : 'Đang làm việc'})
+    setForm(item ? {...item} : {status: defaultModalStatus[type]})
     setModal({type, item})
   }
 
@@ -193,7 +202,7 @@ export function AppProvider({children}: {children: ReactNode}) {
         name: String(item.name || '').trim(),
         start: String(item.start || ''),
         end: String(item.end || ''),
-        status: String(item.status || 'Chưa bắt đầu')
+        status: String(item.status || DEFAULT_PERIOD_STATUS)
       }
     } else if (type === 'criterion') {
       key = 'criteria'
@@ -248,6 +257,7 @@ export function AppProvider({children}: {children: ReactNode}) {
       return
     }
 
+    setIsSaving(true)
     try {
       const base = endpointFor(key)
       const id = (modal.item as Entity | null)?.id
@@ -264,6 +274,8 @@ export function AppProvider({children}: {children: ReactNode}) {
         : 'Đã lưu dữ liệu vào SQL Server.')
     } catch (error) {
       setToast(getErrorMessage(error))
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -334,11 +346,11 @@ export function AppProvider({children}: {children: ReactNode}) {
   }
 
   const value = useMemo<AppContextValue>(() => ({
-    data, user, authLoading, login, logout, toast, setToast, search, setSearch, periodFilter, setPeriodFilter,
+    data, user, authLoading, isSaving, login, logout, toast, setToast, search, setSearch, periodFilter, setPeriodFilter,
     modal, setModal, form, setForm, openModal, saveModal, remove, toggleAccountStatus,
     updateKpiResult, evaluateKpi, changePassword,
     employee, department, position, criterion, period, isAdmin, isManager, isEmployee
-  }), [data, user, authLoading, toast, search, periodFilter, modal, form, isAdmin, isManager, isEmployee])
+  }), [data, user, authLoading, isSaving, toast, search, periodFilter, modal, form, isAdmin, isManager, isEmployee])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
